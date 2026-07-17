@@ -308,13 +308,13 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
 
 <!-- PAGE: XIZMATLAR -->
 <div class="page" id="page-xizmatlar">
-  <div class="sec-head">📦 Harajatlar</div>
+  <div class="sec-head">📦 Mahsulotlar</div>
   <div class="card">
     <div class="col-labels"><span>Nomi</span><span>Narx</span><span>Miqdor</span><span>Summa</span><span></span></div>
     <div id="mahsulot-rows"></div>
     <button class="add-row-btn arb-teal" onclick="addCalcRow('mahsulot')">＋Harajat qo‘shish</button>
     <div class="subtotal-row">
-      <span class="sl">Harajatlar jami:</span>
+      <span class="sl">Mahsulotlar jami:</span>
       <span class="sv" style="color:var(--teal)" id="mahsulot-subtotal">0 so'm</span>
     </div>
   </div>
@@ -345,7 +345,7 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
 <!-- PAGE: HISOB -->
 <div class="page active" id="page-hisob">
   <div class="totals-card">
-    <div class="tot-line"><span class="tl">📦 Harajatlar jami</span><span class="tv" id="t-mahsulot">0 so'm</span></div>
+    <div class="tot-line"><span class="tl">📦 Mahsulotlar jami</span><span class="tv" id="t-mahsulot">0 so'm</span></div>
     <hr class="tot-div"/>
     <div class="tot-line"><span class="tl">✂️ Tikish xizmati</span><span class="tv" id="t-tikish">0 so'm</span></div>
     <div class="tot-line"><span class="tl">🔧 O'rnatish xizmati</span><span class="tv" id="t-ustanovka">0 so'm</span></div>
@@ -362,7 +362,7 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
   <!-- Summary breakdown -->
   <div class="sec-head" style="margin-top:8px;">📋 Batafsil</div>
   <div class="card" id="summary-mahsulot-detail" style="display:none;">
-    <div style="font-size:12px;font-weight:800;color:var(--teal);margin-bottom:8px;">📦 Harajatlar</div>
+    <div style="font-size:12px;font-weight:800;color:var(--teal);margin-bottom:8px;">📦 Mahsulotlar</div>
     <div id="detail-mahsulot"></div>
   </div>
   <div class="card" id="summary-tikish-detail" style="display:none;">
@@ -1086,7 +1086,7 @@ function renderSaqlash(){
     +'<b>📞 Tel:</b> '+esc(tel);
   document.getElementById('preview-totals').innerHTML=
     '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);">'
-      +'<span style="color:var(--muted);">📦 Harajatlar</span><span style="font-weight:800;">'+fmt(mS)+'</span></div>'
+      +'<span style="color:var(--muted);">📦 Mahsulotlar</span><span style="font-weight:800;">'+fmt(mS)+'</span></div>'
     +'<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);">'
       +'<span style="color:var(--muted);">✂️ Tikish</span><span style="font-weight:800;">'+fmt(tS)+'</span></div>'
     +'<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);">'
@@ -1148,9 +1148,9 @@ function buildReceiptHtml(data){
     +makeRoomsHtml()
     +(rows.mahsulot.length?
     '<div class="rcpt-section">'
-      +'<div class="rcpt-section-title">📦 Harajatlar</div>'
+      +'<div class="rcpt-section-title">📦 Mahsulotlar</div>'
       +makeRows(rows.mahsulot)
-      +'<div class="rcpt-subtotal"><span>Harajatlar jami:</span><span>'+fmt(data.mS)+'</span></div>'
+      +'<div class="rcpt-subtotal"><span>Mahsulotlar jami:</span><span>'+fmt(data.mS)+'</span></div>'
     +'</div>':'')
     +(rows.tikish.length?
     '<div class="rcpt-section">'
@@ -1165,7 +1165,7 @@ function buildReceiptHtml(data){
       +'<div class="rcpt-subtotal"><span>O\'rnatish jami:</span><span>'+fmt(data.uS)+'</span></div>'
     +'</div>':'')
     +'<div class="rcpt-totals">'
-      +'<div class="rcpt-tot-line"><span>📦 Harajatlar</span><span>'+fmt(data.mS)+'</span></div>'
+      +'<div class="rcpt-tot-line"><span>📦 Mahsulotlar</span><span>'+fmt(data.mS)+'</span></div>'
       +'<div class="rcpt-tot-div"></div>'
       +'<div class="rcpt-tot-line"><span>✂️ Tikish</span><span>'+fmt(data.tS)+'</span></div>'
       +'<div class="rcpt-tot-line"><span>🔧 O\'rnatish</span><span>'+fmt(data.uS)+'</span></div>'
@@ -1381,7 +1381,7 @@ function renderTarix(){
   }
   empty.style.display='none';
 
-  var typeLabel={mahsulot:'📦 Harajatlar',tikish:'✂️ Tikish',ustanovka:"🔧 O'rnatish"};
+  var typeLabel={mahsulot:'📦 Mahsulotlar',tikish:'✂️ Tikish',ustanovka:"🔧 O'rnatish"};
   var typeColor={mahsulot:'var(--teal)',tikish:'var(--amber)',ustanovka:'var(--purple)'};
 
   list.innerHTML=filtered.map(function(o){
