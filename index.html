@@ -133,6 +133,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior
 .chip-grp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
 .chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;
   border:1.5px solid var(--border);background:#fff;color:var(--muted);font-family:var(--font);}
+.chip.active{border-color:var(--teal);background:var(--teal-light);color:var(--teal);}
 
 /* FORMS */
 .form-row{margin-bottom:12px;}
@@ -263,11 +264,23 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
       <label>Manzil</label>
       <input type="text" id="mijoz-manzil" placeholder="Masalan: Yunusobod, 9-uy" oninput="saveClient()"/>
     </div>
-    <div class="client-field" style="margin-bottom:0;">
+    <div class="client-field">
       <label>Tel raqam</label>
       <input type="tel" id="mijoz-tel" value="+998" inputmode="numeric"
         oninput="onPhoneInput(this, saveClient)" onfocus="onPhoneFocus(this)"
         onclick="onPhoneFocus(this)" onkeydown="onPhoneKeydown(event)"/>
+    </div>
+    <div class="client-field" style="margin-bottom:0;">
+      <label>Tayyor bo'lish sanasi</label>
+      <div class="chip-grp" id="tayyor-chips" style="margin-bottom:8px;">
+        <div class="chip" data-days="3" onclick="setTayyorDays(3)">+3 kun</div>
+        <div class="chip" data-days="5" onclick="setTayyorDays(5)">+5 kun</div>
+        <div class="chip" data-days="7" onclick="setTayyorDays(7)">+7 kun</div>
+      </div>
+      <input type="date" id="mijoz-tayyor-sana" oninput="onTayyorDateInput()"/>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+        Sana tanlansangiz, hisobni JPG qilib saqlaganda telefon taqvimiga eslatma fayli (.ics) ham yuklanadi — bir kun oldin va tayyor bo'lish kuni ertalab soat 10:00 da eslatadi.
+      </div>
     </div>
   </div>
 
@@ -391,6 +404,12 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
       <input type="text" id="tarix-search" value="+998" oninput="renderTarix()"/>
     </div>
   </div>
+  <div class="chip-grp" id="tarix-date-chips">
+    <div class="chip active" data-tf="all" onclick="setTarixDateFilter('all')">Hammasi</div>
+    <div class="chip" data-tf="today" onclick="setTarixDateFilter('today')">Bugun</div>
+    <div class="chip" data-tf="week" onclick="setTarixDateFilter('week')">Shu hafta</div>
+    <div class="chip" data-tf="month" onclick="setTarixDateFilter('month')">Shu oy</div>
+  </div>
   <div id="tarix-list"></div>
   <div class="empty" id="tarix-empty" style="display:none">
     <div class="empty-icon">📭</div>
@@ -503,6 +522,7 @@ var orders = JSON.parse(localStorage.getItem('parda_orders') || '[]');
 var rooms = JSON.parse(localStorage.getItem('parda_rooms') || '[]');
 var andozaImages = JSON.parse(localStorage.getItem('parda_andoza') || '[]');
 var tarixOpenId = null;
+var tarixDateFilter = 'all';
 var editingId = null;
 var selectedBolim = 'mahsulot';
 var filterVal = 'all';
@@ -566,6 +586,7 @@ if(products === null){
 if(clientData.ism) document.getElementById('mijoz-ism').value = clientData.ism;
 if(clientData.manzil) document.getElementById('mijoz-manzil').value = clientData.manzil;
 document.getElementById('mijoz-tel').value = clientData.tel || '+998';
+if(clientData.tayyorSana) document.getElementById('mijoz-tayyor-sana').value = clientData.tayyorSana;
 
 function savePr(){localStorage.setItem('parda_products',JSON.stringify(products));}
 function saveCalc(){localStorage.setItem('parda_calc',JSON.stringify(calcRows));}
@@ -577,9 +598,26 @@ function saveClient(){
   clientData = {
     ism: document.getElementById('mijoz-ism').value,
     manzil: document.getElementById('mijoz-manzil').value,
-    tel: document.getElementById('mijoz-tel').value
+    tel: document.getElementById('mijoz-tel').value,
+    tayyorSana: document.getElementById('mijoz-tayyor-sana').value
   };
   localStorage.setItem('parda_client', JSON.stringify(clientData));
+}
+
+// ---- TAYYOR BO'LISH SANASI ----
+function setTayyorDays(n){
+  var d=new Date();
+  d.setDate(d.getDate()+n);
+  var iso=d.getFullYear()+'-'+(d.getMonth()+1<10?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();
+  document.getElementById('mijoz-tayyor-sana').value=iso;
+  document.querySelectorAll('#tayyor-chips .chip').forEach(function(c){
+    c.classList.toggle('active', c.dataset.days===String(n));
+  });
+  saveClient();
+}
+function onTayyorDateInput(){
+  document.querySelectorAll('#tayyor-chips .chip').forEach(function(c){c.classList.remove('active');});
+  saveClient();
 }
 
 // ---- PHONE FIELD (+998 fixed prefix) ----
@@ -660,6 +698,8 @@ function tozalaHisob(){
   document.getElementById('mijoz-ism').value='';
   document.getElementById('mijoz-manzil').value='';
   document.getElementById('mijoz-tel').value='+998';
+  document.getElementById('mijoz-tayyor-sana').value='';
+  document.querySelectorAll('#tayyor-chips .chip').forEach(function(c){c.classList.remove('active');});
   clientData={};
   rooms=[];
   andozaImages=[];
@@ -1058,37 +1098,23 @@ function renderSaqlash(){
 }
 
 // ---- JPG EXPORT ----
-function exportJPG(){
-  var ism=document.getElementById('mijoz-ism').value||'—';
-  var manzil=document.getElementById('mijoz-manzil').value||'—';
-  var tel=document.getElementById('mijoz-tel').value||'—';
-  var mS=getSum('mahsulot'),tS=getSum('tikish'),uS=getSum('ustanovka');
-  var xizmat=tS+uS,grand=mS+xizmat;
-
-  function makeRows(type){
-    var rows=calcRows[type];
+// Chek (hisob-faktura) HTML sini quradi. Ham joriy hisobni saqlashda (exportJPG),
+// ham Tarixdan eski buyurtmani qayta yuklab olishda (redownloadOrderJPG) ishlatiladi -
+// ikkalasida ham bir xil ko'rinish chiqishi uchun.
+function buildReceiptHtml(data){
+  function makeRows(rows){
     if(!rows.length)return '<div style="font-size:11px;color:#999;padding:4px 6px;">Qatorlar yo\'q</div>';
     return rows.map(function(row){
-      var prod=products.find(function(p){return p.id===row.prodId;});
-      var name=prod?prod.name:'?';
-      var price=prod?prod.price:0;
-      var sum=row.miqdor*price;
       return '<div class="rcpt-row">'
-        +'<span class="rcpt-name">'+esc(name)+'</span>'
-        +'<span class="rcpt-price">'+fmtN(price)+'</span>'
+        +'<span class="rcpt-name">'+esc(row.name)+'</span>'
+        +'<span class="rcpt-price">'+fmtN(row.price)+'</span>'
         +'<span class="rcpt-mq">×'+row.miqdor+'</span>'
-        +'<span class="rcpt-sum">'+fmtN(sum)+'</span>'
+        +'<span class="rcpt-sum">'+fmtN(row.sum)+'</span>'
         +'</div>';
     }).join('');
   }
-
-  var now=new Date();
-  var dateStr=now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()
-    +' '+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
-
-  // Xona / parda o'lchamlari - Mijoz ma'lumotlari ostida ko'rsatish uchun
   function makeRoomsHtml(){
-    var withPardalar=rooms.filter(function(r){return (r.pardalar||[]).length;});
+    var withPardalar=(data.rooms||[]).filter(function(r){return (r.pardalar||[]).length;});
     if(!withPardalar.length)return '';
     var body=withPardalar.map(function(r){
       var pRows=r.pardalar.map(function(p,idx){
@@ -1109,46 +1135,80 @@ function exportJPG(){
       +body
     +'</div>';
   }
-
-  var rcpt=document.getElementById('receipt-area');
-  rcpt.innerHTML=
-    '<div class="rcpt-header">'
+  var rows=data.rows||{mahsulot:[],tikish:[],ustanovka:[]};
+  return '<div class="rcpt-header">'
       +'<div class="rcpt-title">🧵 Parda kalkulyatori</div>'
-      +'<div class="rcpt-sub">Hisob-faktura · '+dateStr+'</div>'
+      +'<div class="rcpt-sub">Hisob-faktura · '+data.dateStr+'</div>'
     +'</div>'
     +'<div class="rcpt-client">'
-      +'<div><strong>Mijoz:</strong> '+esc(ism)+'</div>'
-      +'<div><strong>Manzil:</strong> '+esc(manzil)+'</div>'
-      +'<div><strong>Tel:</strong> '+esc(tel)+'</div>'
+      +'<div><strong>Mijoz:</strong> '+esc(data.ism)+'</div>'
+      +'<div><strong>Manzil:</strong> '+esc(data.manzil)+'</div>'
+      +'<div><strong>Tel:</strong> '+esc(data.tel)+'</div>'
     +'</div>'
     +makeRoomsHtml()
-    +(calcRows.mahsulot.length?
+    +(rows.mahsulot.length?
     '<div class="rcpt-section">'
       +'<div class="rcpt-section-title">📦 Harajatlar</div>'
-      +makeRows('mahsulot')
-      +'<div class="rcpt-subtotal"><span>Harajatlar jami:</span><span>'+fmt(mS)+'</span></div>'
+      +makeRows(rows.mahsulot)
+      +'<div class="rcpt-subtotal"><span>Harajatlar jami:</span><span>'+fmt(data.mS)+'</span></div>'
     +'</div>':'')
-    +(calcRows.tikish.length?
+    +(rows.tikish.length?
     '<div class="rcpt-section">'
       +'<div class="rcpt-section-title rcpt-section-title-amber">✂️ Tikish xizmati</div>'
-      +makeRows('tikish')
-      +'<div class="rcpt-subtotal"><span>Tikish jami:</span><span>'+fmt(tS)+'</span></div>'
+      +makeRows(rows.tikish)
+      +'<div class="rcpt-subtotal"><span>Tikish jami:</span><span>'+fmt(data.tS)+'</span></div>'
     +'</div>':'')
-    +(calcRows.ustanovka.length?
+    +(rows.ustanovka.length?
     '<div class="rcpt-section">'
       +'<div class="rcpt-section-title rcpt-section-title-purple">🔧 O\'rnatish xizmati</div>'
-      +makeRows('ustanovka')
-      +'<div class="rcpt-subtotal"><span>O\'rnatish jami:</span><span>'+fmt(uS)+'</span></div>'
+      +makeRows(rows.ustanovka)
+      +'<div class="rcpt-subtotal"><span>O\'rnatish jami:</span><span>'+fmt(data.uS)+'</span></div>'
     +'</div>':'')
     +'<div class="rcpt-totals">'
-      +'<div class="rcpt-tot-line"><span>📦 Harajatlar</span><span>'+fmt(mS)+'</span></div>'
+      +'<div class="rcpt-tot-line"><span>📦 Harajatlar</span><span>'+fmt(data.mS)+'</span></div>'
       +'<div class="rcpt-tot-div"></div>'
-      +'<div class="rcpt-tot-line"><span>✂️ Tikish</span><span>'+fmt(tS)+'</span></div>'
-      +'<div class="rcpt-tot-line"><span>🔧 O\'rnatish</span><span>'+fmt(uS)+'</span></div>'
-      +'<div class="rcpt-xizmat"><span>Xizmat haqi jami</span><span>'+fmt(xizmat)+'</span></div>'
-      +'<div class="rcpt-grand"><span>💰 JAMI</span><span>'+fmt(grand)+'</span></div>'
+      +'<div class="rcpt-tot-line"><span>✂️ Tikish</span><span>'+fmt(data.tS)+'</span></div>'
+      +'<div class="rcpt-tot-line"><span>🔧 O\'rnatish</span><span>'+fmt(data.uS)+'</span></div>'
+      +'<div class="rcpt-xizmat"><span>Xizmat haqi jami</span><span>'+fmt(data.xizmat)+'</span></div>'
+      +'<div class="rcpt-grand"><span>💰 JAMI</span><span>'+fmt(data.grand)+'</span></div>'
     +'</div>'
     +'<div class="rcpt-footer">"Lobar" pardalar uyi tomonidan hisoblab berildi</div>';
+}
+
+function downloadJpgFromReceipt(rcpt, ism, dateForName, onDone){
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      html2canvas(rcpt, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      }).then(function(canvas){
+        var link=document.createElement('a');
+        var safeIsm=(ism||'mijoz').replace(/\s+/g,'_').replace(/[^\w-]/g,'');
+        var fileName='hisob_'+dateForName.getFullYear()+(dateForName.getMonth()+1<10?'0':'')+(dateForName.getMonth()+1)+(dateForName.getDate()<10?'0':'')+dateForName.getDate()+'_'+(safeIsm||'mijoz')+'.jpg';
+        link.download=fileName;
+        link.href=canvas.toDataURL('image/jpeg',0.95);
+        link.click();
+        showSnack('✅ JPG saqlandi!');
+        if(onDone)onDone();
+      }).catch(function(){
+        showSnack('❌ Xato yuz berdi');
+      });
+    });
+  });
+}
+
+function exportJPG(){
+  var ism=document.getElementById('mijoz-ism').value||'—';
+  var manzil=document.getElementById('mijoz-manzil').value||'—';
+  var tel=document.getElementById('mijoz-tel').value||'—';
+  var tayyorSana=document.getElementById('mijoz-tayyor-sana').value||'';
+  var mS=getSum('mahsulot'),tS=getSum('tikish'),uS=getSum('ustanovka');
+  var xizmat=tS+uS,grand=mS+xizmat;
+  var now=new Date();
+  var dateStr=now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()
+    +' '+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
 
   // Buyurtmani tarixga (telefon xotirasiga) saqlaymiz - mijozning tel raqami
   // bo'yicha keyinchalik Tarix bo'limidan qidirib topish mumkin bo'ladi.
@@ -1169,45 +1229,130 @@ function exportJPG(){
       };
     });
   }
+
+  var rcptData={
+    ism:ism, manzil:manzil, tel:tel, dateStr:dateStr,
+    rooms:snapshotRooms(),
+    rows:{mahsulot:snapshotRows('mahsulot'), tikish:snapshotRows('tikish'), ustanovka:snapshotRows('ustanovka')},
+    mS:mS, tS:tS, uS:uS, xizmat:xizmat, grand:grand
+  };
+
+  var rcpt=document.getElementById('receipt-area');
+  rcpt.innerHTML=buildReceiptHtml(rcptData);
+
   orders.unshift({
     id: now.getTime()+'_'+Math.random().toString(36).slice(2,7),
     date: now.getTime(),
     dateStr: dateStr,
     ism: ism, manzil: manzil, tel: tel,
-    rooms: snapshotRooms(),
-    rows: {mahsulot:snapshotRows('mahsulot'), tikish:snapshotRows('tikish'), ustanovka:snapshotRows('ustanovka')},
+    tayyorSana: tayyorSana,
+    rooms: rcptData.rooms,
+    rows: rcptData.rows,
+    andoza: andozaImages.slice(),
     mS:mS, tS:tS, uS:uS, xizmat:xizmat, grand:grand
   });
   saveOrders();
 
   showSnack('📸 Rasm tayyorlanmoqda...');
 
-  // Tizim shrifti ishlatilgani uchun yuklanishni kutish shart emas,
-  // faqat brauzer chizishni tugatishi uchun 2 kadr kutamiz -
-  // shu bilan harflar ustma-ust chiqib qolishining oldi olinadi.
-  requestAnimationFrame(function(){
-    requestAnimationFrame(function(){
-      html2canvas(rcpt, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      }).then(function(canvas){
-        var link=document.createElement('a');
-        var safeIsm=ism.replace(/\s+/g,'_').replace(/[^\w-]/g,'');
-        var fileName='hisob_'+now.getFullYear()+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+(now.getDate()<10?'0':'')+now.getDate()+'_'+(safeIsm||'mijoz')+'.jpg';
-        link.download=fileName;
-        link.href=canvas.toDataURL('image/jpeg',0.95);
-        link.click();
-        showSnack('✅ JPG saqlandi!');
-      }).catch(function(){
-        showSnack('❌ Xato yuz berdi');
-      });
-    });
+  downloadJpgFromReceipt(rcpt, ism, now, function(){
+    // Agar tayyor bo'lish sanasi tanlangan bo'lsa - kalendar eslatma faylini ham yuklaymiz.
+    if(tayyorSana){
+      setTimeout(function(){
+        downloadReminderIcs({ism:ism, tel:tel, sana:tayyorSana});
+        showSnack('📅 Eslatma fayli ham yuklandi — uni oching va taqvimga qo\'shing');
+      }, 700);
+    }
   });
 }
 
+// Tarixdagi eski buyurtmani qayta JPG qilib yuklab olish ("Qayta saqlash")
+function redownloadOrderJPG(id){
+  var o=orders.find(function(x){return x.id===id;});
+  if(!o)return;
+  var rcpt=document.getElementById('receipt-area');
+  rcpt.innerHTML=buildReceiptHtml(o);
+  showSnack('📸 Rasm tayyorlanmoqda...');
+  downloadJpgFromReceipt(rcpt, o.ism, new Date(o.date));
+}
+
+// ---- KALENDAR ESLATMASI (.ics) ----
+// Standart .ics fayl - telefonning o'zining taqvim ilovasiga (Samsungda - Samsung
+// Calendar, iPhone'da - Apple Calendar) ochiladi va o'sha ilova eslatma yuboradi:
+// 1 kun oldin va tayyor bo'lish kuni ertalab soat 10:00 da.
+function pad2(n){return n<10?'0'+n:''+n;}
+function icsDateTime(y,mo,da,h,mi){return ''+y+pad2(mo)+pad2(da)+'T'+pad2(h)+pad2(mi)+'00';}
+function icsEscape(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function downloadReminderIcs(info){
+  if(!info.sana)return;
+  var parts=info.sana.split('-');
+  var y=parseInt(parts[0],10), mo=parseInt(parts[1],10), da=parseInt(parts[2],10);
+  if(!y||!mo||!da)return;
+  var dtStart=icsDateTime(y,mo,da,10,0);
+  var dtEnd=icsDateTime(y,mo,da,10,30);
+  var now=new Date();
+  var stamp=icsDateTime(now.getFullYear(),now.getMonth()+1,now.getDate(),now.getHours(),now.getMinutes());
+  var uid='parda-'+now.getTime()+'@lobar';
+  var title='Buyurtma topshirish: '+(info.ism||'Mijoz');
+  var desc='Mijoz: '+(info.ism||'—')+'\nTelefon: '+(info.tel||'—')+'\nTayyor bo\'lish sanasi: '+info.sana;
+  var ics=[
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Parda Kalkulyatori//UZ',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:'+uid,
+    'DTSTAMP:'+stamp,
+    'DTSTART:'+dtStart,
+    'DTEND:'+dtEnd,
+    'SUMMARY:'+icsEscape(title),
+    'DESCRIPTION:'+icsEscape(desc),
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:'+icsEscape('Ertaga topshirish kuni: '+(info.ism||'Mijoz')+' ('+(info.tel||'')+')'),
+    'TRIGGER:-P1D',
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:'+icsEscape('Bugun topshirish kuni: '+(info.ism||'Mijoz')+' ('+(info.tel||'')+')'),
+    'TRIGGER:PT0M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  var blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var link=document.createElement('a');
+  var safeIsm=(info.ism||'mijoz').replace(/\s+/g,'_').replace(/[^\w-]/g,'');
+  link.download='eslatma_'+info.sana+'_'+safeIsm+'.ics';
+  link.href=url;
+  link.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+
 // ---- TARIX / QIDIRUV ----
+function setTarixDateFilter(f){
+  tarixDateFilter=f;
+  document.querySelectorAll('#tarix-date-chips .chip').forEach(function(c){
+    c.classList.toggle('active', c.dataset.tf===f);
+  });
+  renderTarix();
+}
+function tarixDateFrom(f){
+  var now=new Date();
+  if(f==='today'){
+    return new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  }
+  if(f==='week'){
+    var day=now.getDay();
+    var diff=(day===0?-6:1-day);
+    return new Date(now.getFullYear(),now.getMonth(),now.getDate()+diff).getTime();
+  }
+  if(f==='month'){
+    return new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  }
+  return null;
+}
 function renderTarix(){
   var qRaw=(document.getElementById('tarix-search').value||'').trim();
   var qDigits=normPhone(qRaw);
@@ -1218,10 +1363,14 @@ function renderTarix(){
   var clearBtn=document.getElementById('tarix-clear-btn');
   clearBtn.style.display=orders.length?'block':'none';
 
-  var filtered=!qRaw?orders:orders.filter(function(o){
-    var telMatch=qDigits&&normPhone(o.tel).indexOf(qDigits)!==-1;
-    var nameMatch=(o.ism||'').toLowerCase().indexOf(qLower)!==-1;
-    return telMatch||nameMatch;
+  var dateFrom=tarixDateFrom(tarixDateFilter);
+
+  var filtered=orders.filter(function(o){
+    var telMatch=!qRaw||(qDigits&&normPhone(o.tel).indexOf(qDigits)!==-1);
+    var nameMatch=!qRaw||(o.ism||'').toLowerCase().indexOf(qLower)!==-1;
+    var searchOk=!qRaw||telMatch||nameMatch;
+    var dateOk=dateFrom===null||(o.date&&o.date>=dateFrom);
+    return searchOk&&dateOk;
   });
 
   if(!filtered.length){
@@ -1266,12 +1415,22 @@ function renderTarix(){
         +'</div>';
       });
     });
+    if(o.andoza&&o.andoza.length){
+      detailHtml+='<div style="font-size:11px;font-weight:800;color:var(--purple);margin:8px 0 4px;">🖼️ Andozalar</div>'
+        +'<div style="display:flex;flex-wrap:wrap;gap:6px;">'
+        +o.andoza.map(function(src){
+          return '<img src="'+src+'" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);"/>';
+        }).join('')
+        +'</div>';
+    }
+    var tayyorLine=o.tayyorSana?'<div style="font-size:11px;color:var(--teal);margin-top:1px;font-weight:700;">🚚 Tayyor: '+esc(o.tayyorSana)+'</div>':'';
     return '<div class="card" style="margin-bottom:10px;">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;cursor:pointer;" onclick="toggleTarixDetail(\''+o.id+'\')">'
         +'<div style="min-width:0;flex:1;">'
           +'<div style="font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 '+esc(o.ism)+'</div>'
           +'<div style="font-size:11px;color:var(--muted);margin-top:3px;">📞 '+esc(o.tel)+'</div>'
           +'<div style="font-size:11px;color:var(--muted);margin-top:1px;">📅 '+esc(o.dateStr)+'</div>'
+          +tayyorLine
         +'</div>'
         +'<div style="text-align:right;flex-shrink:0;">'
           +'<div style="font-size:15px;font-weight:800;color:var(--teal);">'+fmt(o.grand)+'</div>'
@@ -1280,7 +1439,8 @@ function renderTarix(){
       +'</div>'
       +'<div style="display:'+(isOpen?'block':'none')+';margin-top:8px;border-top:1px solid var(--border);padding-top:6px;">'
         +detailHtml
-        +'<div style="display:flex;justify-content:flex-end;margin-top:8px;">'
+        +'<div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">'
+          +'<button class="btn-icon" style="color:var(--teal);font-size:12px;font-weight:700;" onclick="event.stopPropagation();redownloadOrderJPG(\''+o.id+'\')">📸 Qayta saqlash</button>'
           +'<button class="btn-icon" style="color:var(--red);font-size:12px;font-weight:700;" onclick="event.stopPropagation();deleteTarixItem(\''+o.id+'\')">🗑️ O\'chirish</button>'
         +'</div>'
       +'</div>'
