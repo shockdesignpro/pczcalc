@@ -93,7 +93,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior
 .del-btn:active{background:var(--red-light);color:var(--red);}
 .add-row-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
   padding:9px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;
-  cursor:pointer;font-family:var(--font);margin-bottom:2px;border:1.5px dashed;}
+  cursor:pointer;font-family:var(--font);margin-bottom:2px;border:1.5px solid;}
 .arb-teal{background:var(--teal-light);border-color:var(--teal);color:var(--teal);}
 .arb-amber{background:var(--amber-light);border-color:var(--amber);color:#a06800;}
 .arb-purple{background:var(--purple-light);border-color:var(--purple);color:var(--purple);}
@@ -255,18 +255,21 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
 <!-- PAGE: MAHSULOTLAR -->
 <div class="page" id="page-mahsulotlar">
   <div class="client-card">
-    <h3>👤 Mijoz ma'lumotlari</h3>
-    <div class="client-field">
-      <label>Mijoz (ism, familya)</label>
-      <input type="text" id="mijoz-ism" placeholder="Paloncha Paloncha" oninput="saveClient()"/>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h3 style="margin-bottom:0;">👤 Mijoz ma'lumotlari</h3>
+      <button onclick="newClient()" style="background:var(--teal-light);color:var(--teal);border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:var(--font);white-space:nowrap;">＋ Mijoz</button>
     </div>
     <div class="client-field">
-      <label>Manzil</label>
-      <input type="text" id="mijoz-manzil" placeholder="Masalan: Yunusobod, 9-uy" oninput="saveClient()"/>
+      <label>Mijoz (ism, familya) *</label>
+      <input type="text" id="mijoz-ism" placeholder="Paloncha Paloncha" oninput="saveClient()" required/>
     </div>
     <div class="client-field">
-      <label>Tel raqam</label>
-      <input type="tel" id="mijoz-tel" value="+998" inputmode="numeric"
+      <label>Manzil *</label>
+      <input type="text" id="mijoz-manzil" placeholder="Masalan: Yunusobod, 9-uy" oninput="saveClient()" required/>
+    </div>
+    <div class="client-field">
+      <label>Tel raqam *</label>
+      <input type="tel" id="mijoz-tel" value="+998" inputmode="numeric" required
         oninput="onPhoneInput(this, saveClient)" onfocus="onPhoneFocus(this)"
         onclick="onPhoneFocus(this)" onkeydown="onPhoneKeydown(event)"/>
     </div>
@@ -298,7 +301,7 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
   <div class="card">
     <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Mijoz tanlagan rasmlarni yuklang (ixtiyoriy)</div>
     <input type="file" id="andoza-file" accept="image/*" multiple style="display:none;" onchange="onAndozaFiles(this.files)"/>
-    <button class="add-row-btn arb-purple" onclick="document.getElementById('andoza-file').click()">📷 Rasm yuklash</button>
+    <button class="add-row-btn arb-teal" onclick="document.getElementById('andoza-file').click()">📷 Rasm yuklash</button>
     <div id="andoza-grid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;"></div>
     <div class="empty" id="andoza-empty" style="padding:14px 0;">
       <p style="font-size:12px;color:var(--muted);">Rasm yuklanmagan</p>
@@ -308,13 +311,14 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
 
 <!-- PAGE: XIZMATLAR -->
 <div class="page" id="page-xizmatlar">
-  <div class="sec-head">📦 Mahsulotlar</div>
+  <div class="sec-head">📦 Harajatlar</div>
   <div class="card">
     <div class="col-labels"><span>Nomi</span><span>Narx</span><span>Miqdor</span><span>Summa</span><span></span></div>
     <div id="mahsulot-rows"></div>
-    <button class="add-row-btn arb-teal" onclick="addCalcRow('mahsulot')">＋Mahsulot qo‘shish</button>
+    <div id="mahsulot-quick" class="chip-grp"></div>
+    <button class="add-row-btn arb-teal" onclick="addCalcRow('mahsulot')">＋Harajat qo‘shish</button>
     <div class="subtotal-row">
-      <span class="sl">Mahsulotlar jami:</span>
+      <span class="sl">Harajatlar jami:</span>
       <span class="sv" style="color:var(--teal)" id="mahsulot-subtotal">0 so'm</span>
     </div>
   </div>
@@ -323,7 +327,8 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
   <div class="card">
     <div class="col-labels"><span>Nomi</span><span>Narx</span><span>Miqdor</span><span>Summa</span><span></span></div>
     <div id="tikish-rows"></div>
-    <button class="add-row-btn arb-amber" onclick="addCalcRow('tikish')">＋Tikish xizmati</button>
+    <div id="tikish-quick" class="chip-grp"></div>
+    <button class="add-row-btn arb-teal" onclick="addCalcRow('tikish')">＋Tikish xizmati</button>
     <div class="subtotal-row">
       <span class="sl">Tikish jami:</span>
       <span class="sv" style="color:var(--amber)" id="tikish-subtotal">0 so'm</span>
@@ -334,7 +339,8 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
   <div class="card">
     <div class="col-labels"><span>Nomi</span><span>Narx</span><span>Miqdor</span><span>Summa</span><span></span></div>
     <div id="ustanovka-rows"></div>
-    <button class="add-row-btn arb-purple" onclick="addCalcRow('ustanovka')">＋O‘rnatish xizmati</button>
+    <div id="ustanovka-quick" class="chip-grp"></div>
+    <button class="add-row-btn arb-teal" onclick="addCalcRow('ustanovka')">＋O‘rnatish xizmati</button>
     <div class="subtotal-row">
       <span class="sl">O'rnatish jami:</span>
       <span class="sv" style="color:var(--purple)" id="ustanovka-subtotal">0 so'm</span>
@@ -345,7 +351,7 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
 <!-- PAGE: HISOB -->
 <div class="page active" id="page-hisob">
   <div class="totals-card">
-    <div class="tot-line"><span class="tl">📦 Mahsulotlar jami</span><span class="tv" id="t-mahsulot">0 so'm</span></div>
+    <div class="tot-line"><span class="tl">📦 Harajatlar jami</span><span class="tv" id="t-mahsulot">0 so'm</span></div>
     <hr class="tot-div"/>
     <div class="tot-line"><span class="tl">✂️ Tikish xizmati</span><span class="tv" id="t-tikish">0 so'm</span></div>
     <div class="tot-line"><span class="tl">🔧 O'rnatish xizmati</span><span class="tv" id="t-ustanovka">0 so'm</span></div>
@@ -362,7 +368,7 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
   <!-- Summary breakdown -->
   <div class="sec-head" style="margin-top:8px;">📋 Batafsil</div>
   <div class="card" id="summary-mahsulot-detail" style="display:none;">
-    <div style="font-size:12px;font-weight:800;color:var(--teal);margin-bottom:8px;">📦 Mahsulotlar</div>
+    <div style="font-size:12px;font-weight:800;color:var(--teal);margin-bottom:8px;">📦 Harajatlar</div>
     <div id="detail-mahsulot"></div>
   </div>
   <div class="card" id="summary-tikish-detail" style="display:none;">
@@ -410,6 +416,10 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
     <div class="chip" data-tf="week" onclick="setTarixDateFilter('week')">Shu hafta</div>
     <div class="chip" data-tf="month" onclick="setTarixDateFilter('month')">Shu oy</div>
   </div>
+  <div class="chip-grp" id="tarix-sort-chips" style="margin-top:8px;">
+    <div class="chip active" data-sort="yangi" onclick="setTarixSort('yangi')">🕒 Yangi birinchi</div>
+    <div class="chip" data-sort="muddat" onclick="setTarixSort('muddat')">📅 Muddat bo'yicha</div>
+  </div>
   <div id="tarix-list"></div>
   <div class="empty" id="tarix-empty" style="display:none">
     <div class="empty-icon">📭</div>
@@ -418,6 +428,17 @@ label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bot
   <button class="btn-cancel" id="tarix-clear-btn" onclick="tozalaTarix()" style="display:none;color:var(--red);">
     🗑️ Butun tarixni tozalash
   </button>
+  <div class="sec-head">💾 Zaxira nusxa</div>
+  <div class="card">
+    <p style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+      Butun tarix shu telefonda saqlanadi. Telefon almashtirilsa yoki brauzer keshi tozalansa, ma'lumotlar yo'qolishi mumkin — shu sabab vaqti-vaqti bilan zaxira nusxa faylini yuklab, saqlab qo'ying.
+    </p>
+    <div style="display:flex;gap:8px;">
+      <button class="add-row-btn arb-teal" style="margin-bottom:0;" onclick="exportBackup()">⬇️ Zaxira olish</button>
+      <button class="add-row-btn arb-teal" style="margin-bottom:0;" onclick="triggerImportBackup()">⬆️ Tiklash</button>
+    </div>
+    <input type="file" id="backup-file" accept="application/json" style="display:none;" onchange="importBackup(this.files)"/>
+  </div>
 </div>
 
 <!-- BOTTOM NAV -->
@@ -520,9 +541,13 @@ var calcRows = JSON.parse(localStorage.getItem('parda_calc') || 'null') || {mahs
 var clientData = JSON.parse(localStorage.getItem('parda_client') || '{}');
 var orders = JSON.parse(localStorage.getItem('parda_orders') || '[]');
 var rooms = JSON.parse(localStorage.getItem('parda_rooms') || '[]');
-var andozaImages = JSON.parse(localStorage.getItem('parda_andoza') || '[]');
+var andozaImages = JSON.parse(localStorage.getItem('parda_andoza') || '[]').map(function(x){
+  return (typeof x==='string')?{src:x,caption:''}:x;
+});
+var productUsage = JSON.parse(localStorage.getItem('parda_usage') || '{}');
 var tarixOpenId = null;
 var tarixDateFilter = 'all';
+var tarixSortMode = 'yangi';
 var editingId = null;
 var selectedBolim = 'mahsulot';
 var filterVal = 'all';
@@ -692,8 +717,7 @@ function switchPage(name){
 }
 
 // ---- CLEAR ----
-function tozalaHisob(){
-  if(!confirm('Hamma ma\'lumotlarni (hisob, mijoz, xonalar, andozalar) tozalash?'))return;
+function resetAllData(){
   calcRows={mahsulot:[],tikish:[],ustanovka:[]};
   document.getElementById('mijoz-ism').value='';
   document.getElementById('mijoz-manzil').value='';
@@ -711,7 +735,16 @@ function tozalaHisob(){
   renderDetailSummary();
   renderRooms();
   renderAndoza();
+}
+function tozalaHisob(){
+  if(!confirm('Hamma ma\'lumotlarni (hisob, mijoz, xonalar, andozalar) tozalash?'))return;
+  resetAllData();
   showSnack('🗑️ Tozalandi');
+}
+function newClient(){
+  if(!confirm("Yangi mijoz uchun boshlaymiz? Joriy kiritilgan ma'lumotlar (mijoz, xonalar, andozalar, hisob) tozalanadi."))return;
+  resetAllData();
+  showSnack('👤 Yangi mijoz');
 }
 
 // ---- DRAWER ----
@@ -936,7 +969,7 @@ function onAndozaFiles(files){
   Array.prototype.forEach.call(files,function(file){
     var reader=new FileReader();
     reader.onload=function(e){
-      andozaImages.push(e.target.result);
+      andozaImages.push({src:e.target.result, caption:''});
       remaining--;
       if(remaining===0){saveAndoza();renderAndoza();showSnack('✅ Rasm(lar) yuklandi');}
     };
@@ -948,15 +981,23 @@ function removeAndoza(idx){
   andozaImages.splice(idx,1);
   saveAndoza();renderAndoza();
 }
+function setAndozaCaption(idx,val){
+  if(andozaImages[idx]){andozaImages[idx].caption=val;saveAndoza();}
+}
 function renderAndoza(){
   var grid=document.getElementById('andoza-grid');
   var empty=document.getElementById('andoza-empty');
   if(!andozaImages.length){grid.innerHTML='';empty.style.display='block';return;}
   empty.style.display='none';
-  grid.innerHTML=andozaImages.map(function(src,idx){
-    return '<div style="position:relative;width:84px;height:84px;">'
-      +'<img src="'+src+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);"/>'
-      +'<button onclick="removeAndoza('+idx+')" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>'
+  grid.innerHTML=andozaImages.map(function(a,idx){
+    return '<div style="position:relative;width:84px;">'
+      +'<div style="position:relative;width:84px;height:84px;">'
+        +'<img src="'+a.src+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);"/>'
+        +'<button onclick="removeAndoza('+idx+')" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>'
+      +'</div>'
+      +'<input type="text" value="'+esc(a.caption||'')+'" placeholder="Belgi qo\'ying" '
+        +'onchange="setAndozaCaption('+idx+',this.value)" '
+        +'style="width:100%;margin-top:4px;padding:4px 6px;font-size:10px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--font);box-sizing:border-box;text-align:center;color:var(--text);"/>'
     +'</div>';
   }).join('');
 }
@@ -969,9 +1010,36 @@ function addCalcRow(type){
   calcRows[type].push({id:id,prodId:prods[0].id,miqdor:1});
   saveCalc();renderSection(type);recalc();
 }
+function quickAddRow(type,prodId){
+  var prod=products.find(function(p){return p.id===prodId;});
+  if(!prod)return;
+  var id=++rowCnt;
+  calcRows[type].push({id:id,prodId:prodId,miqdor:1});
+  saveCalc();renderSection(type);recalc();
+  showSnack('✅ '+prod.name+" qo'shildi");
+}
 function removeCalcRow(type,id){
   calcRows[type]=calcRows[type].filter(function(r){return r.id!==id;});
   saveCalc();renderSection(type);recalc();
+}
+// ---- ENG KO'P ISHLATILGAN MAHSULOTLAR (tezkor qo'shish) ----
+function saveUsage(){localStorage.setItem('parda_usage',JSON.stringify(productUsage));}
+function bumpUsage(prodId){
+  productUsage[prodId]=(productUsage[prodId]||0)+1;
+}
+function topProducts(type,n){
+  return products.filter(function(p){return p.bolim===type&&(productUsage[p.id]||0)>0;})
+    .sort(function(a,b){return (productUsage[b.id]||0)-(productUsage[a.id]||0);})
+    .slice(0,n);
+}
+function renderQuickAdd(type){
+  var cont=document.getElementById(type+'-quick');
+  if(!cont)return;
+  var top=topProducts(type,4);
+  if(!top.length){cont.innerHTML='';return;}
+  cont.innerHTML=top.map(function(p){
+    return '<div class="chip" onclick="quickAddRow(\''+type+'\','+p.id+')">⚡ '+esc(p.name)+'</div>';
+  }).join('');
 }
 function renderSection(type){
   var cont=document.getElementById(type+'-rows');
@@ -1002,7 +1070,9 @@ function renderSection(type){
   }).join('');
 }
 function renderAllRows(){
-  renderSection('mahsulot');renderSection('tikish');renderSection('ustanovka');recalc();
+  renderSection('mahsulot');renderSection('tikish');renderSection('ustanovka');
+  renderQuickAdd('mahsulot');renderQuickAdd('tikish');renderQuickAdd('ustanovka');
+  recalc();
 }
 function onSel(type,id,val){
   var row=calcRows[type].find(function(r){return r.id===id;});
@@ -1086,7 +1156,7 @@ function renderSaqlash(){
     +'<b>📞 Tel:</b> '+esc(tel);
   document.getElementById('preview-totals').innerHTML=
     '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);">'
-      +'<span style="color:var(--muted);">📦 Mahsulotlar</span><span style="font-weight:800;">'+fmt(mS)+'</span></div>'
+      +'<span style="color:var(--muted);">📦 Harajatlar</span><span style="font-weight:800;">'+fmt(mS)+'</span></div>'
     +'<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);">'
       +'<span style="color:var(--muted);">✂️ Tikish</span><span style="font-weight:800;">'+fmt(tS)+'</span></div>'
     +'<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);">'
@@ -1148,9 +1218,9 @@ function buildReceiptHtml(data){
     +makeRoomsHtml()
     +(rows.mahsulot.length?
     '<div class="rcpt-section">'
-      +'<div class="rcpt-section-title">📦 Mahsulotlar</div>'
+      +'<div class="rcpt-section-title">📦 Harajatlar</div>'
       +makeRows(rows.mahsulot)
-      +'<div class="rcpt-subtotal"><span>Mahsulotlar jami:</span><span>'+fmt(data.mS)+'</span></div>'
+      +'<div class="rcpt-subtotal"><span>Harajatlar jami:</span><span>'+fmt(data.mS)+'</span></div>'
     +'</div>':'')
     +(rows.tikish.length?
     '<div class="rcpt-section">'
@@ -1165,7 +1235,7 @@ function buildReceiptHtml(data){
       +'<div class="rcpt-subtotal"><span>O\'rnatish jami:</span><span>'+fmt(data.uS)+'</span></div>'
     +'</div>':'')
     +'<div class="rcpt-totals">'
-      +'<div class="rcpt-tot-line"><span>📦 Mahsulotlar</span><span>'+fmt(data.mS)+'</span></div>'
+      +'<div class="rcpt-tot-line"><span>📦 Harajatlar</span><span>'+fmt(data.mS)+'</span></div>'
       +'<div class="rcpt-tot-div"></div>'
       +'<div class="rcpt-tot-line"><span>✂️ Tikish</span><span>'+fmt(data.tS)+'</span></div>'
       +'<div class="rcpt-tot-line"><span>🔧 O\'rnatish</span><span>'+fmt(data.uS)+'</span></div>'
@@ -1200,9 +1270,29 @@ function downloadJpgFromReceipt(rcpt, ism, dateForName, onDone){
 }
 
 function exportJPG(){
-  var ism=document.getElementById('mijoz-ism').value||'—';
-  var manzil=document.getElementById('mijoz-manzil').value||'—';
-  var tel=document.getElementById('mijoz-tel').value||'—';
+  var ismVal=(document.getElementById('mijoz-ism').value||'').trim();
+  var manzilVal=(document.getElementById('mijoz-manzil').value||'').trim();
+  var telVal=(document.getElementById('mijoz-tel').value||'').trim();
+  var telDigits=normPhone(telVal);
+
+  if(!ismVal||!manzilVal||!telDigits||telDigits.length<12){
+    switchPage('mahsulotlar');
+    showSnack("⚠️ Mijoz ism, manzil va tel raqamini to'liq kiriting");
+    var firstBad=!ismVal?'mijoz-ism':(!manzilVal?'mijoz-manzil':'mijoz-tel');
+    var el=document.getElementById(firstBad);
+    if(el){el.focus();el.scrollIntoView({behavior:'smooth',block:'center'});}
+    return;
+  }
+  var mSCheck=getSum('mahsulot'),tSCheck=getSum('tikish'),uSCheck=getSum('ustanovka');
+  var hasRows=calcRows.mahsulot.length||calcRows.tikish.length||calcRows.ustanovka.length;
+  if(!hasRows||(mSCheck+tSCheck+uSCheck)<=0){
+    showSnack("⚠️ Hisobda hech qanday mahsulot yoki xizmat yo'q");
+    return;
+  }
+
+  var ism=ismVal||'—';
+  var manzil=manzilVal||'—';
+  var tel=telVal||'—';
   var tayyorSana=document.getElementById('mijoz-tayyor-sana').value||'';
   var mS=getSum('mahsulot'),tS=getSum('tikish'),uS=getSum('ustanovka');
   var xizmat=tS+uS,grand=mS+xizmat;
@@ -1216,6 +1306,7 @@ function exportJPG(){
     return calcRows[type].map(function(row){
       var prod=products.find(function(p){return p.id===row.prodId;});
       var price=prod?prod.price:0;
+      if(prod)bumpUsage(prod.id);
       return {name:prod?prod.name:'?',price:price,miqdor:row.miqdor,sum:row.miqdor*price};
     });
   }
@@ -1248,10 +1339,13 @@ function exportJPG(){
     tayyorSana: tayyorSana,
     rooms: rcptData.rooms,
     rows: rcptData.rows,
-    andoza: andozaImages.slice(),
+    andoza: andozaImages.map(function(a){return {src:a.src, caption:a.caption||''};}),
+    payments: [],
     mS:mS, tS:tS, uS:uS, xizmat:xizmat, grand:grand
   });
   saveOrders();
+  saveUsage();
+  renderQuickAdd('mahsulot');renderQuickAdd('tikish');renderQuickAdd('ustanovka');
 
   showSnack('📸 Rasm tayyorlanmoqda...');
 
@@ -1353,6 +1447,45 @@ function tarixDateFrom(f){
   }
   return null;
 }
+function setTarixSort(mode){
+  tarixSortMode=mode;
+  document.querySelectorAll('#tarix-sort-chips .chip').forEach(function(c){
+    c.classList.toggle('active', c.dataset.sort===mode);
+  });
+  renderTarix();
+}
+// ---- TO'LOV HOLATI ----
+function orderPaidSum(o){
+  return (o.payments||[]).reduce(function(s,p){return s+p.amount;},0);
+}
+function orderStatus(o){
+  var paid=orderPaidSum(o);
+  if(o.grand>0&&paid>=o.grand)return 'full';
+  if(paid>0)return 'partial';
+  return 'none';
+}
+function addPayment(id){
+  var input=document.getElementById('pay-input-'+id);
+  if(!input)return;
+  var amount=parsePrice(input.value);
+  if(!amount||amount<=0){showSnack("⚠️ To'lov summasini kiriting");return;}
+  var o=orders.find(function(x){return x.id===id;});
+  if(!o)return;
+  if(!o.payments)o.payments=[];
+  var now=new Date();
+  var dateStr=now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+' '+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  o.payments.push({amount:amount, date:now.getTime(), dateStr:dateStr});
+  saveOrders();
+  renderTarix();
+  showSnack("✅ To'lov qo'shildi");
+}
+function removePayment(id,idx){
+  var o=orders.find(function(x){return x.id===id;});
+  if(!o||!o.payments)return;
+  o.payments.splice(idx,1);
+  saveOrders();
+  renderTarix();
+}
 function renderTarix(){
   var qRaw=(document.getElementById('tarix-search').value||'').trim();
   var qDigits=normPhone(qRaw);
@@ -1373,6 +1506,14 @@ function renderTarix(){
     return searchOk&&dateOk;
   });
 
+  if(tarixSortMode==='muddat'){
+    filtered=filtered.slice().sort(function(a,b){
+      var ad=a.tayyorSana?new Date(a.tayyorSana).getTime():Infinity;
+      var bd=b.tayyorSana?new Date(b.tayyorSana).getTime():Infinity;
+      return ad-bd;
+    });
+  }
+
   if(!filtered.length){
     list.innerHTML='';
     empty.style.display='block';
@@ -1381,7 +1522,7 @@ function renderTarix(){
   }
   empty.style.display='none';
 
-  var typeLabel={mahsulot:'📦 Mahsulotlar',tikish:'✂️ Tikish',ustanovka:"🔧 O'rnatish"};
+  var typeLabel={mahsulot:'📦 Harajatlar',tikish:'✂️ Tikish',ustanovka:"🔧 O'rnatish"};
   var typeColor={mahsulot:'var(--teal)',tikish:'var(--amber)',ustanovka:'var(--purple)'};
 
   list.innerHTML=filtered.map(function(o){
@@ -1417,13 +1558,52 @@ function renderTarix(){
     });
     if(o.andoza&&o.andoza.length){
       detailHtml+='<div style="font-size:11px;font-weight:800;color:var(--purple);margin:8px 0 4px;">🖼️ Andozalar</div>'
-        +'<div style="display:flex;flex-wrap:wrap;gap:6px;">'
-        +o.andoza.map(function(src){
-          return '<img src="'+src+'" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);"/>';
+        +'<div style="display:flex;flex-wrap:wrap;gap:8px;">'
+        +o.andoza.map(function(a){
+          var src=(typeof a==='string')?a:a.src;
+          var caption=(typeof a==='string')?'':(a.caption||'');
+          return '<div style="width:56px;">'
+            +'<img src="'+src+'" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);"/>'
+            +(caption?'<div style="font-size:9.5px;color:var(--muted);text-align:center;margin-top:2px;word-break:break-word;">'+esc(caption)+'</div>':'')
+          +'</div>';
         }).join('')
         +'</div>';
     }
     var tayyorLine=o.tayyorSana?'<div style="font-size:11px;color:var(--teal);margin-top:1px;font-weight:700;">🚚 Tayyor: '+esc(o.tayyorSana)+'</div>':'';
+
+    // To'lov holati
+    var paidSum=orderPaidSum(o);
+    var remain=Math.max(0,(o.grand||0)-paidSum);
+    var status=orderStatus(o);
+    var statusInfo={
+      full:{label:"✅ To'liq to'landi",color:'var(--teal)',bg:'var(--teal-light)'},
+      partial:{label:"🟡 Bo'nak olindi",color:'#a06800',bg:'var(--amber-light)'},
+      none:{label:"🔴 To'lanmagan",color:'var(--red)',bg:'var(--red-light)'}
+    }[status];
+    var payBadge='<span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;color:'+statusInfo.color+';background:'+statusInfo.bg+';white-space:nowrap;">'+statusInfo.label+'</span>';
+
+    var payHistory=(o.payments||[]).map(function(p,idx){
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11.5px;">'
+        +'<span style="color:var(--muted);">'+esc(p.dateStr)+'</span>'
+        +'<span style="font-weight:700;color:var(--text);">'+fmt(p.amount)+'</span>'
+        +'<button onclick="event.stopPropagation();removePayment(\''+o.id+'\','+idx+')" style="background:none;border:none;color:var(--red);font-size:13px;cursor:pointer;padding:2px 6px;">✕</button>'
+      +'</div>';
+    }).join('');
+    var paySection='<div style="margin-top:8px;padding:10px;border-radius:10px;background:'+statusInfo.bg+';">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'
+        +'<span style="font-size:12px;font-weight:800;color:'+statusInfo.color+';">'+statusInfo.label+'</span>'
+        +'<span style="font-size:11px;color:var(--muted);white-space:nowrap;">'+fmt(paidSum)+' / '+fmt(o.grand)+'</span>'
+      +'</div>'
+      +(remain>0?'<div style="font-size:11px;color:var(--muted);margin-top:2px;">Qoldiq: '+fmt(remain)+'</div>':'')
+      +(payHistory?'<div style="margin-top:6px;border-top:1px solid rgba(0,0,0,.08);padding-top:4px;">'+payHistory+'</div>':'')
+      +(remain>0?
+        '<div style="display:flex;gap:6px;margin-top:8px;">'
+          +'<input type="text" inputmode="decimal" id="pay-input-'+o.id+'" placeholder="Summa" onclick="event.stopPropagation();" style="flex:1;min-width:0;padding:7px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-family:var(--font);box-sizing:border-box;"/>'
+          +'<button onclick="event.stopPropagation();addPayment(\''+o.id+'\')" style="background:var(--teal);color:#fff;border:none;border-radius:8px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer;">➕ Qo\'shish</button>'
+        +'</div>'
+      :'')
+    +'</div>';
+
     return '<div class="card" style="margin-bottom:10px;">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;cursor:pointer;" onclick="toggleTarixDetail(\''+o.id+'\')">'
         +'<div style="min-width:0;flex:1;">'
@@ -1431,6 +1611,7 @@ function renderTarix(){
           +'<div style="font-size:11px;color:var(--muted);margin-top:3px;">📞 '+esc(o.tel)+'</div>'
           +'<div style="font-size:11px;color:var(--muted);margin-top:1px;">📅 '+esc(o.dateStr)+'</div>'
           +tayyorLine
+          +'<div style="margin-top:5px;">'+payBadge+'</div>'
         +'</div>'
         +'<div style="text-align:right;flex-shrink:0;">'
           +'<div style="font-size:15px;font-weight:800;color:var(--teal);">'+fmt(o.grand)+'</div>'
@@ -1439,6 +1620,7 @@ function renderTarix(){
       +'</div>'
       +'<div style="display:'+(isOpen?'block':'none')+';margin-top:8px;border-top:1px solid var(--border);padding-top:6px;">'
         +detailHtml
+        +paySection
         +'<div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">'
           +'<button class="btn-icon" style="color:var(--teal);font-size:12px;font-weight:700;" onclick="event.stopPropagation();redownloadOrderJPG(\''+o.id+'\')">📸 Qayta saqlash</button>'
           +'<button class="btn-icon" style="color:var(--red);font-size:12px;font-weight:700;" onclick="event.stopPropagation();deleteTarixItem(\''+o.id+'\')">🗑️ O\'chirish</button>'
@@ -1461,6 +1643,62 @@ function tozalaTarix(){
   if(!confirm('Butun buyurtmalar tarixini tozalash? Bu amalni orqaga qaytarib bo\'lmaydi.'))return;
   orders=[];saveOrders();renderTarix();
   showSnack('🗑️ Tarix tozalandi');
+}
+
+// ---- ZAXIRA NUSXA (BACKUP EXPORT/IMPORT) ----
+function exportBackup(){
+  var data={
+    app:'parda_kalkulyatori', version:1, exportedAt:new Date().toISOString(),
+    orders: orders, products: products, rooms: rooms,
+    andoza: andozaImages, client: clientData, usage: productUsage
+  };
+  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var link=document.createElement('a');
+  var now=new Date();
+  link.download='parda_zaxira_'+now.getFullYear()+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+(now.getDate()<10?'0':'')+now.getDate()+'.json';
+  link.href=url;
+  link.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  showSnack('⬇️ Zaxira fayli yuklandi');
+}
+function triggerImportBackup(){
+  document.getElementById('backup-file').click();
+}
+function importBackup(files){
+  if(!files||!files.length)return;
+  var file=files[0];
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var data;
+    try{
+      data=JSON.parse(e.target.result);
+    }catch(err){
+      showSnack("❌ Fayl noto'g'ri formatda");
+      document.getElementById('backup-file').value='';
+      return;
+    }
+    if(!confirm("Zaxiradan tiklaymizmi? Joriy tarix va mahsulotlar ustidan YOZILADI (almashtiriladi). Davom etamizmi?")){
+      document.getElementById('backup-file').value='';
+      return;
+    }
+    if(Array.isArray(data.orders))orders=data.orders;
+    if(Array.isArray(data.products))products=data.products;
+    if(Array.isArray(data.rooms))rooms=data.rooms;
+    if(Array.isArray(data.andoza))andozaImages=data.andoza.map(function(x){return (typeof x==='string')?{src:x,caption:''}:x;});
+    if(data.client)clientData=data.client;
+    if(data.usage)productUsage=data.usage;
+    saveOrders();savePr();saveRooms();saveAndoza();saveUsage();
+    localStorage.setItem('parda_client', JSON.stringify(clientData));
+    if(clientData.ism)document.getElementById('mijoz-ism').value=clientData.ism;
+    if(clientData.manzil)document.getElementById('mijoz-manzil').value=clientData.manzil;
+    document.getElementById('mijoz-tel').value=clientData.tel||'+998';
+    if(clientData.tayyorSana)document.getElementById('mijoz-tayyor-sana').value=clientData.tayyorSana;
+    renderTarix();renderAllRows();renderRooms();renderAndoza();
+    showSnack("✅ Zaxiradan tiklandi");
+    document.getElementById('backup-file').value='';
+  };
+  reader.readAsText(file);
 }
 
 function showSnack(msg){
